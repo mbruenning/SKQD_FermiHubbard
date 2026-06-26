@@ -1,6 +1,8 @@
-.gitattributes
 .ipynb_checkpoints
 *.csv
 *.png
 *.jpg
 hardware_results/
+plots/
+__pycache__/
+.env
