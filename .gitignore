@@ -6,3 +6,6 @@ hardware_results/
 plots/
 __pycache__/
 .env
+service_grabber.py
+apikey.json
+free_apikey.json
