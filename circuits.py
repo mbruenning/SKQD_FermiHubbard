@@ -7,12 +7,11 @@ from qiskit_aer import AerSimulator
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 """
-    I want a circuit that returns a list that contains the transpiled time evolution circuits
-    So this prepares the initial state and creates the ISA circuits
-    So the list will have a length of krylov_dim-1
+    This script contains various circuit creation methods
 """
 
-# Create a function that returns a list of the qubit indices that will be flipped. This one is for the Neel state: |100110011001...
+# First define function that returns a list of the qubit indices that will be flipped in block ordering format
+# This is how we create our initial state in each of the circuit creation functions
 def neel(num_orbitals):
     num_sites = num_orbitals // 2
     i = 0
@@ -25,18 +24,24 @@ def neel(num_orbitals):
         i += 2
     return list
 
+
 def circuit_creation(hamiltonian,num_sites,evol_method: str,krylov_dim,trotter_steps,total_time,device,token):
     """
+        This function uses the PauliEvolutionGate method to generate time evolution circuits and the generate_preset_pass_manager for transpilation
+        This function is essentially the bare minimum for generating circuits, so expect high circuit depth and two qubit gate counts when using it
+        We can compare more sophisticated circuit creation methods with this one
         For the evol_method argument, type either "SuzukiTrotter" or "LieTrotter"
         For token argument, type either "Free" or "QIC". This will probably need to be changed by the user to use their correct instances
     """
-    
+
+    # Create our initial state
     num_orbitals = num_sites*2
     hf = QuantumCircuit(num_orbitals)
     flips = neel(num_orbitals)
     hf.x(flips)
     qc_state_prep = hf
 
+    # User defines the Suzuki Trotter method (error in 2nd order) or Lie Trotter method (error in 1st order)
     if evol_method == "SuzukiTrotter":
         evol_gate = PauliEvolutionGate(hamiltonian,time=(total_time/trotter_steps),synthesis=SuzukiTrotter(reps=trotter_steps))
 
@@ -45,6 +50,7 @@ def circuit_creation(hamiltonian,num_sites,evol_method: str,krylov_dim,trotter_s
 
     else:
         raise ValueError(f"Unknown evol_method: {evol_method}")
+
 
     register = QuantumRegister(num_sites*2)
     circuit = QuantumCircuit(register)
@@ -67,6 +73,7 @@ def circuit_creation(hamiltonian,num_sites,evol_method: str,krylov_dim,trotter_s
     service = token
     backend = device
 
+    # Transpile the circuits for a specific backend
     pm = generate_preset_pass_manager(backend=backend,optimization_level=3)
     isa_circuits = pm.run(circuits)
 
