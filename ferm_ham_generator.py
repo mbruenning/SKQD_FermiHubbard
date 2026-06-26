@@ -2,10 +2,12 @@ from qiskit_nature.second_q.operators import FermionicOp
 from qiskit.quantum_info import SparsePauliOp
 
 """
-    Functions for generating fermionic Hamiltonians
+    Functions for generating fermionic Hamiltonians.
+    Currently there is only two functions, each for the 1D chain lattice. One is interleaved ordering and the other is block ordering
+    Block ordering is best for 1D chains
 """
-"""
-    This function is for interleaved ordering. Qiskit Nature uses block ordering
+
+# This function is for interleaved ordering. Qiskit Nature uses block ordering
 def one_dim_ferm_ham_interleaved(num_sites,t,U):
     
     num_orbitals = num_sites*2
@@ -37,50 +39,8 @@ def one_dim_ferm_ham_interleaved(num_sites,t,U):
         i += 2
 
     return FermionicOp(data, num_orbitals)
-"""
 
-def hubbard_hamiltonian(num_sites, t=1.0, U=4.0):
-    """
-    Build the Fermi–Hubbard Hamiltonian mapped to qubits using Jordan–Wigner.
-    
-    Args:
-        num_sites (int): number of lattice sites (each has ↑ and ↓ qubits, so 2*num_sites qubits total).
-        t (float): hopping amplitude.
-        U (float): onsite repulsion.
-    
-    Returns:
-        SparsePauliOp: qubit Hamiltonian.
-    """
-    num_qubits = 2 * num_sites
-    pauli_terms = []
-
-    def pauli_string(ops):
-        """Builds Pauli string of length num_qubits from dict {qubit: op}."""
-        s = ["I"] * num_qubits
-        for q, op in ops.items():
-            s[q] = op
-        return "".join(s)
-
-    # --- hopping terms (nearest-neighbor, both spins) ---
-    for spin in [0, 1]:  # 0=up, 1=down
-        offset = 0 if spin == 0 else num_sites
-        for i in range(num_sites - 1):
-            q1, q2 = offset + i, offset + i + 1
-            # Jordan–Wigner hopping → XX + YY
-            pauli_terms.append((pauli_string({q1: "X", q2: "X"}), -t/2))
-            pauli_terms.append((pauli_string({q1: "Y", q2: "Y"}), -t/2))
-
-    # --- onsite interaction U n_up n_down ---
-    for i in range(num_sites):
-        q_up, q_dn = i, num_sites + i
-        # (I - Z_up)(I - Z_dn) / 4 = n_up n_dn
-        pauli_terms.append((pauli_string({q_up: "Z", q_dn: "Z"}), U/4))
-        pauli_terms.append((pauli_string({q_up: "Z"}), -U/4))
-        pauli_terms.append((pauli_string({q_dn: "Z"}), -U/4))
-        pauli_terms.append((pauli_string({}), U/4))  # constant shift
-
-    return SparsePauliOp.from_list(pauli_terms)
-
+# This function uses block ordering which reduces the need for long Pauli Z strings
 def one_dim_ferm_ham_block(num_sites,t,U):
     
     num_orbitals = num_sites*2

@@ -34,17 +34,21 @@ def bitstring_filter(counts,num_orbitals):
 scipy_kwargs = {"k": 1, "which": "SA"}
 
 def gse_for_krylovdims(counts_cumulative,num_orbitals,hamiltonian):
-    ground_state_energies = []
-    ham_dims = []
+    ground_state_energies = [] # Empty list to append ground state energy from each Krylov dimension into
+    ham_dims = [] # Empty list to append the reduced Hamiltonian dimension from each Krylov dimension into. Important for computing classical resources needed
     for idx, counts in enumerate(counts_cumulative):
         
         counts = bitstring_filter(counts,num_orbitals) # Apply the filters
-        num_bitstrings = len(counts)
-        ham_dims.append(num_bitstrings)
-        bitstring_matrix, probs = counts_to_arrays(counts=counts)
-        print(f"For dim {idx+1}, the dimension of the reduced Hamiltonian to be diagonalized is {num_bitstrings}")
-        #print(bitstring_matrix.shape)
+        
+        num_bitstrings = len(counts) # Number of bitstrings directly corresponds to reduced Hamiltonian dimension
+        ham_dims.append(num_bitstrings) # Append to the list
+        
+        bitstring_matrix, probs = counts_to_arrays(counts=counts) # Organize the bitstrings into a matrix. This is matrix S in the eigenvalue problem
+        
+        #print(f"For dim {idx+1}, the dimension of the reduced Hamiltonian to be diagonalized is {num_bitstrings}")
+        
         # Everything in this if statement is a workaround if there are only 1 or 2 unique bit strings that were selected. Amarnath wrote this chunk
+        # Typically, this only useful for the 1st Krylov dimension, which never returns a good ground state energy anyways
         if len(bitstring_matrix) == 1 or len(bitstring_matrix) == 2:
             # Compute indices for bitstrings
             indices = [sum(b * (1 << i) for i, b in enumerate(bs)) for bs in bitstring_matrix]
@@ -67,4 +71,5 @@ def gse_for_krylovdims(counts_cumulative,num_orbitals,hamiltonian):
         
         gs_en = np.min(eigenvals) # Compute the ground state for a given Krylov dimension
         ground_state_energies.append(gs_en) # Append to the list
+        
     return ground_state_energies,ham_dims
