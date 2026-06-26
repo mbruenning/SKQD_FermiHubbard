@@ -5,24 +5,11 @@ from qiskit.synthesis import LieTrotter
 from qiskit.synthesis import SuzukiTrotter
 from qiskit_aer import AerSimulator
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+from initialstate_gen import *
 
 """
     This script contains various circuit creation methods
 """
-
-# First define function that returns a list of the qubit indices that will be flipped in block ordering format
-# This is how we create our initial state in each of the circuit creation functions
-def neel(num_orbitals):
-    num_sites = num_orbitals // 2
-    i = 0
-    list = []
-    while i < num_sites:
-        list.append(i)
-        j = i + num_sites + 1
-        if j < num_orbitals:
-            list.append(j)
-        i += 2
-    return list
 
 
 def circuit_creation(hamiltonian,num_sites,evol_method: str,krylov_dim,trotter_steps,total_time,device,token):
