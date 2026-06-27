@@ -12,7 +12,7 @@ from initialstate_gen import *
 """
 
 
-def circuit_creation(hamiltonian,num_sites,evol_method: str,krylov_dim,trotter_steps,total_time,device,token):
+def circuit_creation(hamiltonian,num_sites,evol_method: str,krylov_dim,trotter_steps,dt,device,token):
     """
         This function uses the PauliEvolutionGate method to generate time evolution circuits and the generate_preset_pass_manager for transpilation
         This function is essentially the bare minimum for generating circuits, so expect high circuit depth and two qubit gate counts when using it
@@ -30,10 +30,10 @@ def circuit_creation(hamiltonian,num_sites,evol_method: str,krylov_dim,trotter_s
 
     # User defines the Suzuki Trotter method (error in 2nd order) or Lie Trotter method (error in 1st order)
     if evol_method == "SuzukiTrotter":
-        evol_gate = PauliEvolutionGate(hamiltonian,time=(total_time/trotter_steps),synthesis=SuzukiTrotter(reps=trotter_steps))
+        evol_gate = PauliEvolutionGate(hamiltonian,time=(dt*trotter_steps),synthesis=SuzukiTrotter(reps=trotter_steps))
 
     elif evol_method == "LieTrotter":
-        evol_gate = PauliEvolutionGate(hamiltonian,time=(total_time/trotter_steps),synthesis=LieTrotter(reps=trotter_steps))
+        evol_gate = PauliEvolutionGate(hamiltonian,time=(dt*trotter_steps),synthesis=LieTrotter(reps=trotter_steps))
 
     else:
         raise ValueError(f"Unknown evol_method: {evol_method}")
