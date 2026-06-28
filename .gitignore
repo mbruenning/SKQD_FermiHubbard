@@ -10,3 +10,4 @@ service_grabber.py
 apikey.json
 free_apikey.json
 simulator_results/
+main.ipynb
