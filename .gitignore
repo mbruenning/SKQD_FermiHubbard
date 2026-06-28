@@ -12,3 +12,4 @@ simulator_results/
 main.ipynb
 store_exact_energies.ipynb
 circuit_metrics/
+plots/
