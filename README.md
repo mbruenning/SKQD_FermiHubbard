@@ -44,6 +44,9 @@ It produces convergence curves for various number of trotter steps and accuracy 
 ### hardware_runs.ipynb
 This notebook performs runs on IBM's QPUs and stores the job ids in a .csv file.
 
+### main.ipynb
+This notebook has everything rolled into one. Good for performing a single job at a time and producting converging curves. Data for the run is not stored locally at all but the metrics for each run is displayed as a table next to the convergence curve.
+
 ### metric_scaling_plotting.ipynb
 This notebook creates scaling plots for circuit depth, two qubit gate count, and Pauli string length
 
