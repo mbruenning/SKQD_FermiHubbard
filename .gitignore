@@ -1,15 +1,8 @@
 .ipynb_checkpoints
-*.png
-*.jpg
-hardware_results/
-plots/
 __pycache__/
 .env
 service_grabber.py
 apikey.json
 free_apikey.json
-simulator_results/
 main.ipynb
 store_exact_energies.ipynb
-circuit_metrics/
-plots/
