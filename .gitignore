@@ -4,5 +4,4 @@ __pycache__/
 service_grabber.py
 apikey.json
 free_apikey.json
-main.ipynb
 store_exact_energies.ipynb
