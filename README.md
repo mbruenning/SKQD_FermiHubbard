@@ -10,7 +10,6 @@ The code includes:
 - Quantum circuit construction
 - Hardware execution
 - Bitstring post-processing
-- Ground-state energy estimation
 - Data analysis and plotting
 
 Each .py script contains functions that are called inside the notebooks.
