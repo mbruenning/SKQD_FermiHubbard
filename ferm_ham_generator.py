@@ -53,7 +53,7 @@ def one_dim_ferm_ham_block(num_sites,t,U):
     # For the hopping terms
     i_up = 0
     while i_up < num_sites-1:
-        i_down = i_up + 4
+        i_down = i_up + num_sites
         j_down = i_down + 1
         j_up = i_up + 1
 
@@ -62,7 +62,7 @@ def one_dim_ferm_ham_block(num_sites,t,U):
         add_term(f"+_{int(j_up)} -_{int(i_up)}", -t)
 
         # For spin down neighboring interactions
-        if j_down < num_orbitals:
+        if j_up < num_orbitals and j_down < num_orbitals:
             add_term(f"+_{int(i_down)} -_{int(j_down)}", -t)
             add_term(f"+_{int(j_down)} -_{int(i_down)}", -t)
 
