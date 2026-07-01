@@ -1,0 +1,6 @@
+num_sites,krylov_dim,num_trotter_steps,JW_depth,JW_SingeQubitGates,JW_TwoQubitGates,JW_PauliStringLength
+10,5,3,4049,9256,2222,67
+12,5,3,4072,11388,2729,81
+14,5,3,4398,13235,3210,95
+16,5,3,5979,15447,3694,109
+18,5,3,6518,18598,4446,123
