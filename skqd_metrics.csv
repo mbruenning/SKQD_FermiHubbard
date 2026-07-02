@@ -1,0 +1,5 @@
+Backend,Trotter Method,Sites,Circuit Depth,1Q Gates,2Q Gates,Hamiltonian Terms,Krylov Dim,Trotter Steps,Evolution Time,Percent Difference,Shots
+ibm_kingstonSIM,SuzukiTrotter,6,13033,31428,7496,39,14,6,0.09239978392911156,0.0447,1000
+ibm_kingstonSIM,SuzukiTrotter,6,13033,31428,7496,39,14,6,0.09239978392911156,0.0447,1000
+ibm_kingstonSIM,SuzukiTrotter,8,19395,55978,12604,53,16,6,0.06829549246934333,1.233,1000
+ibm_kingstonSIM,SuzukiTrotter,8,19395,55978,12604,53,16,6,0.06829549246934333,1.233,1000
