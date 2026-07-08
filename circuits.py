@@ -162,15 +162,27 @@ def AQC_circuits_v2(hamiltonian,num_sites,evol_method: str,krylov_dim,target_tro
     subsequent_evolution_time = aqc_evolution_time / 3
 
     total_evolution_time = aqc_evolution_time + subsequent_evolution_time
+
+    # Create the initial state
+    num_orbitals = num_sites*2
+    hf = QuantumCircuit(num_orbitals)
+    flips = neel(num_orbitals)
+    hf.x(flips)
+    qc_state_prep = hf
+
+    target_circuit = qc_state_prep.copy()
+    good_circuit = qc_state_prep.copy()
+    baseline_circuit = qc_state_prep.copy()
     
     if evol_method == "SuzukiTrotter":
         # Define two time evolution circuits, one that is extremely shallow (low trotter steps) and one that is extremely deep (high trotter steps)
-        target_circuit = generate_time_evolution_circuit(
-            hamiltonian,
-            synthesis=SuzukiTrotter(reps=target_trotter),
-            time=(aqc_evolution_time))# Time should be same for both circuits
+        target_circuit.compose(
+            generate_time_evolution_circuit(hamiltonian,synthesis=SuzukiTrotter(reps=target_trotter),time=(aqc_evolution_time))
+            ,inplace=True)# Time should be same for both circuits
 
-        good_circuit = generate_time_evolution_circuit(hamiltonian,synthesis=SuzukiTrotter(reps=shallow_trotter),time=(aqc_evolution_time))
+        good_circuit.compose(
+            generate_time_evolution_circuit(hamiltonian,synthesis=SuzukiTrotter(reps=shallow_trotter),time=(aqc_evolution_time)),
+            inplace=True)
 
         subsequent_num_trotter_steps = 1
         
@@ -181,7 +193,9 @@ def AQC_circuits_v2(hamiltonian,num_sites,evol_method: str,krylov_dim,target_tro
         
         # Baseline Trotter circuit: 4 Trotter steps over total evolution time, no AQC
         baseline_num_trotter_steps = 4
-        baseline_circuit = generate_time_evolution_circuit(hamiltonian,synthesis=SuzukiTrotter(reps=baseline_num_trotter_steps),time=total_evolution_time)
+        baseline_circuit.compose(
+            generate_time_evolution_circuit(hamiltonian,synthesis=SuzukiTrotter(reps=baseline_num_trotter_steps),time=total_evolution_time),
+            inplace = True)
     
     else:
         print("Invalid string for evol_method argument")
@@ -233,23 +247,12 @@ def AQC_circuits_v2(hamiltonian,num_sites,evol_method: str,krylov_dim,target_tro
     
     aqc_final_parameters = result.x
     final_circuit = aqc_ansatz.assign_parameters(aqc_final_parameters)
-    
-    # Create the initial state
-    num_orbitals = num_sites*2
-    hf = QuantumCircuit(num_orbitals)
-    flips = neel(num_orbitals)
-    hf.x(flips)
-    qc_state_prep = hf
-
-    register = QuantumRegister(num_sites*2)
-    circuit = QuantumCircuit(register)
-    circuit.append(final_circuit,qargs=register)
 
     circuits = []
     for i in range(krylov_dim):
         circ = qc_state_prep.copy()
         for j in range(i):
-            circ.compose(circuit,inplace=True)
+            circ.compose(final_circuit,inplace=True)
         circ.measure_all()
         circuits.append(circ)
 
