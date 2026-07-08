@@ -1,4 +1,19 @@
-JOB ID,BACKEND,Num Sites,Trotter Steps,Evol Time
-d8vdi606c68s73aget4g,ibm_kingston,4,3,0.42839899821678995
-d8vdi7opknjs73a0o9q0,ibm_kingston,6,3,0.2771993517873347
-d8ve7nhropqc738c5lag,ibm_kingston,8,3,0.20488647740802998
+JOB ID,BACKEND,Num Sites,Trotter Steps,Evol Time,
+d8vdi606c68s73aget4g,ibm_kingston,4,3,0.42839899821678995,
+d8vdi7opknjs73a0o9q0,ibm_kingston,6,3,0.2771993517873347,
+d8ve7nhropqc738c5lag,ibm_kingston,8,3,0.20488647740802998,
+JOB ID,BACKEND,Num Sites,Trotter Steps,dt,2Q Gates
+d921rlvccmks73d61meg,ibm_kingston,2,3,0.3141592653589793,466
+d921rnmu9n7c73anjueg,ibm_kingston,6,3,0.092399784,3127
+d921rq6u9n7c73anjukg,ibm_kingston,8,3,0.068295492,4624
+d921rveu9n7c73anjv2g,ibm_kingston,10,3,0.054165390579134366,4841
+d921s6nqq29s738oige0,ibm_kingston,12,3,0.044879895,4702
+d925idmu9n7c73anq8h0,ibm_kingston,2,3,0.15,466
+d925if7qq29s738ooosg,ibm_kingston,6,3,0.15,3172
+d925ih357qjs73b7e9p0,ibm_kingston,8,3,0.15,4624
+d925im357qjs73b7ea00,ibm_kingston,10,3,0.15,4408
+d925isuu9n7c73anq980,ibm_kingston,12,3,0.15,4808
+d92u3tt958jc73bsaasg,ibm_kingston,6,4,0.092399784,4612
+d92u4t7d07jc73dvqjv0,ibm_kingston,8,4,0.068295492,4529
+d92u65l958jc73bsad1g,ibm_kingston,10,4,0.054165390579134366,4525
+d92u7k5958jc73bsaehg,ibm_kingston,12,4,0.044879895,4448
