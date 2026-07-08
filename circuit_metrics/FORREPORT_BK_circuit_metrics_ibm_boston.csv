@@ -1,7 +1,0 @@
-num_sites,krylov_dim,num_trotter_steps,BK_depth,BK_SingeQubitGates,BK_TwoQubitGates,BK_PauliStringLength
-4,8,5,9625,15090,4874,25
-6,8,5,23575,36516,12692,37
-10,8,5,32024,52418,17687,57
-14,8,5,51517,87828,32298,77
-18,8,5,70295,117084,42160,97
-22,8,5,79797,141677,51769,117
