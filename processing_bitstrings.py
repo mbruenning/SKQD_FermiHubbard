@@ -18,21 +18,27 @@ def bitstring_processing(job,krylov_dim,shots,num_orbitals):
         print(f"Circuit {i+1} unique bitstrings: {len(counts)}, total samples: {total_counts}")
     print("Sampler check passed: Counts collected for all circuits.")
 
-    counts_cumulative = [] # Accumulates all the counts in the counts_cumulative[krylov_dim-1]. Should match the numbers on my histogram above
-    for i in range(krylov_dim):
-        counter = Counter()
-        for d in counts_all[: i + 1]:
-            counter.update(d)
-        counts = dict(counter)
-        counts_cumulative.append(counts)
-
-    for idx, counts in enumerate(counts_cumulative):
-        filtered = bitstring_filter(counts,num_orbitals)
+    # First filter the bitstrings that were sampled in each Krylov dimension
+    filtered_bitstrings = []
+    for idx, counts in enumerate(counts_all):
+        filtered = bitstring_filter(counts,num_orbitals) # Call the filtering function
         if not filtered:
             print(f"No valid bitstrings for dim {idx+1}: Increase shots or check reference state.")
             continue
+        filtered_bitstrings.append(filtered)
         total_filtered = sum(filtered.values())
-        print(f"Dim {idx+1}: Filtered bitstrings: {len(filtered)}, samples: {total_filtered} ({total_filtered/sum(counts.values())*100:.1f}% of total)")
+        print(f"BEFORE ACCUMULATION: Dim {idx+1}: Filtered bitstrings: {len(filtered)}, samples: {total_filtered} ({total_filtered/sum(counts.values())*100:.1f}% of total)")
+
+    # Now accumulate the counts for the filtered bitstrings
+    counts_cumulative = []
+    for i in range(krylov_dim):
+        counter = Counter()
+        for d in filtered_bitstrings[: i + 1]:
+            counter.update(d)
+        counts = dict(counter)
+        counts_cumulative.append(counts)
+        total_counts = sum(counts.values())
+        print(f"POST ACCUMULATION: Dim {i+1}: Filtered bitstrings: {len(counts)}, samples: {total_counts}")
 
     return counts_cumulative
 
