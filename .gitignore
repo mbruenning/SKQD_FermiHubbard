@@ -8,3 +8,15 @@ store_exact_energies.ipynb
 SKQD_4e_AutoH.ipynb
 AQC_Implementing_V2.ipynb
 /old_data
+/data
+/.vscode
+/AQC_estimator_results
+/data_from_pauli
+/hardware_results
+/hellbender_scripts
+/plots_for_paper
+/simulator_results
+/testing_stage
+/AQC_comparison_plotting.ipynb
+/plots.ipynb
+/main.ipynb
