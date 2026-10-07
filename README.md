@@ -31,24 +31,6 @@ This script generates the initial state that is to be time evolved in the SKQD p
 ### processing_bitstrings.py
 This script returns all of the sampled bitstrings in a cumulative manner. So all of the sampled bitstrings are accrued in the [krylov_dimension-1] index
 
-## Description of each notebook
-### analyze_timestep.ipynb
-This notebook helps determine the optimal timestep for various jobs using calculations from the simulator or hardware.
-It produces convergence curves for various time step values and accuracy vs timestep plots.
-
-### analyze_trotter_steps.ipynb
-This notebook helps determine the optimal number of trotter steps for various jobs using calculations from the simulator or hardware.
-It produces convergence curves for various number of trotter steps and accuracy vs number of trotter step plots.
-
-### hardware_runs.ipynb
-This notebook performs runs on IBM's QPUs and stores the job ids in a .csv file.
-
-### main.ipynb
-This notebook has everything rolled into one. Good for performing a single job at a time and producting converging curves. Data for the run is not stored locally at all but the metrics for each run is displayed as a table next to the convergence curve.
-
-### metric_scaling_plotting.ipynb
-This notebook creates scaling plots for circuit depth, two qubit gate count, and Pauli string length
-
 ### process_hardware_results.ipynb
 This notebook takes job ids stored in the .csv file from "hardware_runs.ipynb" and processes all the sampled bitstrings from each job
 
