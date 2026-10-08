@@ -236,7 +236,7 @@ def batched_krylov_circuits(hamiltonian,num_sites,evol_method: str,krylov_dim,kr
     circuit.append(evol_gate,qargs=register)
     
     batched_krylov_dims = []
-    i = 0
+    i = 1
     while i < (krylov_dim+1):
         batched_krylov_dims.append(i)
         i += krylov_dim_step
@@ -560,7 +560,7 @@ def AQC_SKQD_v2(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter
     final_circuit = aqc_ansatz.assign_parameters(aqc_final_parameters)
     final_circuit.compose(subsequent_circuit,inplace=True)
 
-    tag = "AQC"
+    tag = "AQC_v2"
 
     # Create the initial state
     num_orbitals = num_sites*2
