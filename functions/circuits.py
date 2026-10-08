@@ -422,3 +422,166 @@ def AQC_SKQD(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter,sh
     tag = "AQC"
 
     return isa_aqc_circuits,qc_state_prep,tag,final_fidelity,iterations
+
+# This function compresses just U, without the initial state attached.
+# Then it creates the Krylov circuits and transpiles them.
+# It returns a list of the transpiled circuits that are ready to be executed on hardware.
+def AQC_SKQD_v2(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter,shallow_trotter,dt,device,service):
+
+    # I want the total evolution time to be equal to dt. So the baseline circuit should have evolution time dt. 
+    # The AQC circuit has 3/4 of dt, and the subsequent circuit has 1/4 of dt
+    time = dt / 4
+    aqc_evolution_time = time * 3
+    subsequent_evolution_time = time
+
+    # Create the quantum register to compose the circuits to
+    num_orbitals = num_sites*2
+    hf = QuantumCircuit(num_orbitals)
+    qc_state_prep = hf # The initial state is just all zeros
+
+    if evol_method == "SuzukiTrotter":
+        # Define two time evolution circuits, one that is extremely shallow (low trotter steps) and one that is extremely deep (high trotter steps)
+        # First copy the initial state to the circuit
+        target_circuit = qc_state_prep.copy()
+        target_circuit.compose(
+            generate_time_evolution_circuit(hamiltonian,synthesis=SuzukiTrotter(order=2,reps=target_trotter),time=(aqc_evolution_time))
+            ,inplace=True) # Time should be same for both circuits
+           
+        good_circuit = qc_state_prep.copy() 
+        good_circuit.compose(
+            generate_time_evolution_circuit(hamiltonian,synthesis=SuzukiTrotter(order=2,reps=shallow_trotter),time=(aqc_evolution_time)),
+            inplace=True)
+
+        subsequent_num_trotter_steps = 1
+        subsequent_circuit = generate_time_evolution_circuit(
+                    hamiltonian,
+                    synthesis=SuzukiTrotter(order=2,reps=subsequent_num_trotter_steps),
+                    time=subsequent_evolution_time)
+
+    else:
+        print("Invalid string for evol_method argument")
+
+    aqc_ansatz, aqc_initial_parameters = generate_ansatz_from_circuit(good_circuit)
+    
+    print("Number of sites:", num_sites)
+    print("Krylov dimension:", krylov_dim)
+    print("Target Trotter steps:", target_trotter)
+    print("Shallow Trotter steps:", shallow_trotter)
+
+    print(
+        "Target 2Q depth:",
+        target_circuit.depth(
+            lambda x: x.operation.num_qubits == 2
+        ),
+    )
+
+    print(
+        "Good-circuit 2Q depth:",
+        good_circuit.depth(
+            lambda x: x.operation.num_qubits == 2
+        ),
+    )
+
+    print(
+        "Ansatz 2Q depth:",
+        aqc_ansatz.depth(
+            lambda x: x.operation.num_qubits == 2
+        ),
+    )
+
+    print("Number of AQC parameters:", len(aqc_initial_parameters))
+
+    # I set a maximum bond dimension of 100 to reduce memory usage.
+    simulator_settings = QuimbSimulator(
+        partial(
+            quimb.tensor.CircuitMPS,
+            max_bond=100,
+            cutoff=1e-8,
+        ),
+        autodiff_backend="jax",
+    )
+
+    aqc_target_mps = tensornetwork_from_circuit(target_circuit, simulator_settings)
+    
+    good_mps = tensornetwork_from_circuit(good_circuit, simulator_settings)
+
+    print(
+        "Target MPS maximum bond dimension:",
+        aqc_target_mps.psi.max_bond(),
+    )
+    print(
+        "Good MPS maximum bond dimension:",
+        good_mps.psi.max_bond(),
+    )
+     
+    
+    starting_fidelity = abs(compute_overlap(good_mps, aqc_target_mps)) ** 2
+    print(f"Starting fidelity: {starting_fidelity:.6f}")
+
+    aqc_stopping_fidelity = 1
+    aqc_max_iterations = 500
+
+    stopping_point = 1.0 - aqc_stopping_fidelity
+    objective = MaximizeStateFidelity(aqc_target_mps, aqc_ansatz, simulator_settings)
+
+    def callback(intermediate_result: OptimizeResult):
+        fidelity = 1 - intermediate_result.fun
+        print(f"{datetime.datetime.now()} Intermediate result: Fidelity {fidelity:.8f}")
+        if intermediate_result.fun < stopping_point:
+            raise StopIteration
+
+    print("Testing initial objective and gradient...")
+
+    """
+    # This chunk of code produces a LOOKUP NOTFOUND error. It is not necessary for the optimization, so I take it out
+    objective_value, objective_gradient = objective.loss_function(
+        aqc_initial_parameters
+    )
+    """
+
+    #print("Initial objective:", objective_value)
+    #print("Gradient shape:", objective_gradient.shape)
+
+    result = minimize(objective,aqc_initial_parameters,method="L-BFGS-B",jac=True,options={"maxiter": aqc_max_iterations,"maxls":50,"ftol":1e-12,"gtol":1e-8},callback=callback)
+    """
+    if result.status not in (0, 1, 99):
+        raise RuntimeError(
+            f"Optimization failed: {result.message} (status={result.status})"
+        )
+    """ 
+
+    iterations = result.nit
+    print(f"Done after {iterations} iterations.")
+
+    final_fidelity = float(1.0 - result.fun)
+    print(f"Final AQC fidelity: {final_fidelity:.8f}")
+    
+    aqc_final_parameters = result.x
+    final_circuit = aqc_ansatz.assign_parameters(aqc_final_parameters)
+    final_circuit.compose(subsequent_circuit,inplace=True)
+
+    tag = "AQC"
+
+    # Create the initial state
+    num_orbitals = num_sites*2
+    hf = QuantumCircuit(num_orbitals)
+    flips = neel(num_orbitals)
+    hf.x(flips)
+    qc_state_prep = hf
+
+    aqc_circuits = []
+    for k in range(krylov_dim):
+        circ = qc_state_prep.copy()
+        for i in range(k):
+            circ.compose(final_circuit,inplace=True)
+        circ.measure_all()
+        aqc_circuits.append(circ)
+
+    pm = generate_preset_pass_manager(
+        backend=device,
+        optimization_level=3
+    )
+
+    isa_aqc_circuits = pm.run(aqc_circuits)
+
+    return isa_aqc_circuits,qc_state_prep,tag,final_fidelity,iterations
