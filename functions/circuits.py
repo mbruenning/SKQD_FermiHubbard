@@ -106,10 +106,10 @@ def circuit_creation_sim(hamiltonian,num_sites,evol_method: str,krylov_dim,trott
 
     # User defines the Suzuki Trotter method (error in 2nd order) or Lie Trotter method (error in 1st order)
     if evol_method == "SuzukiTrotter":
-        evol_gate = PauliEvolutionGate(hamiltonian,time=(dt*trotter_steps),synthesis=SuzukiTrotter(reps=trotter_steps))
+        evol_gate = generate_time_evolution_circuit(hamiltonian, synthesis=SuzukiTrotter(order=2, reps=trotter_steps), time=dt)
 
     elif evol_method == "LieTrotter":
-        evol_gate = PauliEvolutionGate(hamiltonian,time=(dt*trotter_steps),synthesis=LieTrotter(reps=trotter_steps))
+        evol_gate = generate_time_evolution_circuit(hamiltonian, synthesis=LieTrotter(order=2, reps=trotter_steps), time=dt)
 
     else:
         raise ValueError(f"Unknown evol_method: {evol_method}")
@@ -164,10 +164,10 @@ def single_krylov_dim(hamiltonian,num_sites,evol_method: str,krylov_dim,trotter_
 
     # User defines the Suzuki Trotter method (error in 2nd order) or Lie Trotter method (error in 1st order)
     if evol_method == "SuzukiTrotter":
-        evol_gate = PauliEvolutionGate(hamiltonian,time=(dt*trotter_steps),synthesis=SuzukiTrotter(reps=trotter_steps))
+        evol_gate = generate_time_evolution_circuit(hamiltonian, synthesis=SuzukiTrotter(order=2, reps=trotter_steps), time=dt)
 
     elif evol_method == "LieTrotter":
-        evol_gate = PauliEvolutionGate(hamiltonian,time=(dt*trotter_steps),synthesis=LieTrotter(reps=trotter_steps))
+        evol_gate = generate_time_evolution_circuit(hamiltonian, synthesis=LieTrotter(order=2, reps=trotter_steps), time=dt)
 
     else:
         raise ValueError(f"Unknown evol_method: {evol_method}")
@@ -491,12 +491,11 @@ def AQC_SKQD_v2(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter
 
     print("Number of AQC parameters:", len(aqc_initial_parameters))
 
-    # I set a maximum bond dimension of 100 to reduce memory usage.
     simulator_settings = QuimbSimulator(
         partial(
             quimb.tensor.CircuitMPS,
-            max_bond=100,
-            cutoff=1e-8,
+            max_bond=256,
+            cutoff=1e-10,
         ),
         autodiff_backend="jax",
     )
@@ -584,4 +583,4 @@ def AQC_SKQD_v2(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter
 
     isa_aqc_circuits = pm.run(aqc_circuits)
 
-    return isa_aqc_circuits,qc_state_prep,tag,final_fidelity,iterations
+    return isa_aqc_circuits,qc_state_prep,tag,final_fidelity,iterations,final_circuit
