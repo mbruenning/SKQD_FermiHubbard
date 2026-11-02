@@ -10,7 +10,7 @@ free_apikey.json
 /data_from_pauli
 /hardware_results
 /hellbender_scripts
-/plots_for_paper
+plots_for_paper
 /simulator_results
 /testing_stage
 /AQC_comparison_plotting.ipynb
@@ -19,3 +19,6 @@ free_apikey.json
 /data_to_append
 2q_gate_analysis_AQC.ipynb
 manuscript_plots.ipynb
+AQC_plotting.ipynb
+circuit_metrics.ipynb
+backend_summaries.ipynb

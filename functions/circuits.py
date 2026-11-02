@@ -259,7 +259,7 @@ def batched_krylov_circuits(hamiltonian,num_sites,evol_method: str,krylov_dim,kr
     
     return isa_circuits,qc_state_prep,batched_krylov_dims,tag
 
-
+# "Parallel" method
 # Returns a single transpiled circuit at the given Krylov dimension. If krylov_dim = 10, this function returns U^10 acting on the initial state
 def AQC_SKQD(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter,shallow_trotter,dt,device,service):
 
@@ -426,6 +426,7 @@ def AQC_SKQD(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter,sh
 # This function compresses just U, without the initial state attached.
 # Then it creates the Krylov circuits and transpiles them.
 # It returns a list of the transpiled circuits that are ready to be executed on hardware.
+# "Series" method
 def AQC_SKQD_v2(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter,shallow_trotter,dt,device,service):
 
     # I want the total evolution time to be equal to dt. So the baseline circuit should have evolution time dt. 
