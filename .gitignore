@@ -29,3 +29,5 @@ service_grabber.py
 /results
 /testing
 /bitstrings
+hardware_runs.ipynb
+process_hardware_results.ipynb
