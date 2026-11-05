@@ -235,7 +235,7 @@ def execute_skqd(config: SKQDConfig):
             result[k].data.meas.get_counts()
             for k in range(len(isa_circuits))
         ]
-        counts_path = Path("bitstrings") / f"counts_{job_id}"
+        counts_path = Path(config.selected_directory) / f"counts_{job_id}"
         counts_path.parent.mkdir(parents=True, exist_ok=True)
         counts_path.write_text(
             json.dumps(counts_all, indent=4), encoding="utf-8"

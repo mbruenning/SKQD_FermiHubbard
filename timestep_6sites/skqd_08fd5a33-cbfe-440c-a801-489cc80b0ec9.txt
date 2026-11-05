@@ -1,0 +1,30 @@
+{
+  "job_id": "08fd5a33-cbfe-440c-a801-489cc80b0ec9",
+  "submitted_at_utc": "2026-11-05T18:56:41.392028+00:00",
+  "backend": "Aer",
+  "method_tag": "BASE",
+  "evolution_time": 0.05,
+  "num_circuits": 15,
+  "settings": {
+    "selected_directory": "timestep_6sites",
+    "service_type": "QIC",
+    "backend_name": "Aer",
+    "mapper_name": "JW",
+    "method": "Regular",
+    "evolution_method": "SuzukiTrotter",
+    "num_sites": 6,
+    "hopping_t": 1.0,
+    "interaction_U": 4.0,
+    "krylov_dim": 15,
+    "trotter_steps": 3,
+    "evol_time": 0.05,
+    "shots": 5000,
+    "two_q_limit": 4500,
+    "krylov_dim_step": 2,
+    "target_trotter": 20,
+    "shallow_trotter": 1,
+    "optimization_level": 3,
+    "sampler_method": "func_sampler",
+    "count_savefile": true
+  }
+}

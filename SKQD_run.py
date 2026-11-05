@@ -3,10 +3,10 @@
 from SKQD_executor import SKQDConfig, execute_skqd
 
 config = SKQDConfig(
-    # Metadata is saved to {selected_directory}/skqd_{job_id}.txt.
-    selected_directory="QCTRL",
+    # Metadata is saved to {selected_directory}/skqd_{job_id}.txt
+    selected_directory="timestep_6sites",
 
-    # True: wait for results and save counts to bitstrings/counts_{job_id}.
+    # True: wait for results and save counts to the selected directory as counts_{job_id}.txt
     # False: submit without waiting for results or saving counts.
     count_savefile=True,
 
@@ -14,7 +14,7 @@ config = SKQDConfig(
     service_type="QIC",
 
     # Choose the backend
-    backend_name="Kingston",  # Aer, Kingston, Boston, Miami, Phoenix
+    backend_name="Aer",  # Aer, Kingston, Boston, Miami, Phoenix
 
     # Choose the Hamiltonian mapping procedure
     mapper_name="JW", # JW, BK, P
@@ -27,7 +27,7 @@ config = SKQDConfig(
 
     # Sampler execution function from functions/execute_jobs.py:
     # func_sampler, noisy_sim, qesem_hardware, noisy_sim_qesem, QCTRL_sampler
-    sampler_method="QCTRL_sampler",
+    sampler_method="func_sampler",
 
     # Hamiltonian parameters
     num_sites=6,
@@ -37,7 +37,7 @@ config = SKQDConfig(
     # Krylov/time evolution
     krylov_dim=15,
     trotter_steps=3,
-    evol_time=0.2,           # float or "NORM"
+    evol_time=1.1,           # float or "NORM"
     shots=5_000,
     optimization_level=3,
 
