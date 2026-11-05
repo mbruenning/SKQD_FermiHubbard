@@ -26,3 +26,5 @@ functions/service_grabber.py
 service_grabber.py
 /QCTRL
 /plots_for_amarnath
+/results
+/testing
