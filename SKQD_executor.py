@@ -26,12 +26,23 @@ from functions.circuits import (
     AQC_SKQD_v2, single_krylov_dim,
 )
 from functions.initialstate_gen import neel
-from functions.executors import func_sampler
+from functions.execute_jobs import (
+    func_sampler, noisy_sim, qesem_hardware, noisy_sim_qesem, QCTRL_sampler,
+)
+
+
+SAMPLER_METHODS = {
+    "func_sampler": func_sampler,
+    "noisy_sim": noisy_sim,
+    "qesem_hardware": qesem_hardware,
+    "noisy_sim_qesem": noisy_sim_qesem,
+    "QCTRL_sampler": QCTRL_sampler,
+}
 
 
 @dataclass
 class SKQDConfig:
-    selected_filename: str = "results/skqd_job.json"
+    selected_directory: str = "results"
     service_type: str = "QIC"
     backend_name: str = "Phoenix"
     mapper_name: str = "JW"
@@ -49,6 +60,8 @@ class SKQDConfig:
     target_trotter: int = 20
     shallow_trotter: int = 1
     optimization_level: int = 3
+    sampler_method: str = "func_sampler"
+    count_savefile: bool = False
 
 
 def _backend(config: SKQDConfig):
@@ -73,6 +86,13 @@ def _backend(config: SKQDConfig):
 
 
 def _validate(config: SKQDConfig):
+    if not isinstance(config.count_savefile, bool):
+        raise ValueError("count_savefile must be True or False")
+    if config.sampler_method not in SAMPLER_METHODS:
+        raise ValueError(
+            f"Unknown sampler method {config.sampler_method!r}. "
+            f"Choose one of: {', '.join(SAMPLER_METHODS)}"
+        )
     if config.method not in {"Regular", "Batch", "AQC", "AQC_v2", "AQC_SKQD"}:
         raise ValueError(f"Unknown method {config.method!r}")
     if config.mapper_name not in {"JW", "BK", "P"}:
@@ -183,12 +203,19 @@ def execute_skqd(config: SKQDConfig):
     if len(isa_circuits) == 0:
         raise RuntimeError("No circuits were generated")
 
-    print(f"Submitting {len(isa_circuits)} circuits to {config.backend_name}")
-    job = func_sampler(isa_circuits, shots=config.shots, backend=backend)
-    job_id = job.job_id()
+    print(
+        f"Submitting {len(isa_circuits)} circuits to {config.backend_name} "
+        f"using {config.sampler_method}"
+    )
+    sampler = SAMPLER_METHODS[config.sampler_method]
+    job = sampler(isa_circuits, shots=config.shots, backend=backend)
+    if config.sampler_method == "QCTRL_sampler":
+        job_id = job.job_id
+    else:
+        job_id = job.job_id()
     print(f"Job ID: {job_id}")
 
-    output_path = Path(config.selected_filename)
+    output_path = Path(config.selected_directory) / f"skqd_{job_id}.txt"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     metadata = {
         "job_id": job_id,
@@ -201,4 +228,18 @@ def execute_skqd(config: SKQDConfig):
     }
     output_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
     print(f"Saved job metadata to {output_path}")
+    if config.count_savefile:
+        print("Waiting for job results to save bitstring counts...")
+        result = job.result()
+        counts_all = [
+            result[k].data.meas.get_counts()
+            for k in range(len(isa_circuits))
+        ]
+        counts_path = Path("bitstrings") / f"counts_{job_id}"
+        counts_path.parent.mkdir(parents=True, exist_ok=True)
+        counts_path.write_text(
+            json.dumps(counts_all, indent=4), encoding="utf-8"
+        )
+        print(f"Saved bitstring counts to {counts_path}")
+
     return job

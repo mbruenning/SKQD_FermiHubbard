@@ -22,3 +22,7 @@ manuscript_plots.ipynb
 AQC_plotting.ipynb
 circuit_metrics.ipynb
 backend_summaries.ipynb
+functions/service_grabber.py
+service_grabber.py
+/QCTRL
+/plots_for_amarnath

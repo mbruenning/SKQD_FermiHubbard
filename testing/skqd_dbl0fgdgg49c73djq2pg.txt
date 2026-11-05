@@ -1,0 +1,30 @@
+{
+  "job_id": "dbl0fgdgg49c73djq2pg",
+  "submitted_at_utc": "2026-11-03T16:11:46.259397+00:00",
+  "backend": "Kingston",
+  "method_tag": "AQC",
+  "evolution_time": 0.2,
+  "num_circuits": 10,
+  "settings": {
+    "selected_directory": "testing",
+    "service_type": "QIC",
+    "backend_name": "Kingston",
+    "mapper_name": "JW",
+    "method": "AQC",
+    "evolution_method": "SuzukiTrotter",
+    "num_sites": 4,
+    "hopping_t": 1.0,
+    "interaction_U": 4.0,
+    "krylov_dim": 10,
+    "trotter_steps": 3,
+    "evol_time": 0.2,
+    "shots": 1000,
+    "two_q_limit": 4500,
+    "krylov_dim_step": 2,
+    "target_trotter": 20,
+    "shallow_trotter": 1,
+    "optimization_level": 3,
+    "sampler_method": "func_sampler",
+    "count_savefile": true
+  }
+}
