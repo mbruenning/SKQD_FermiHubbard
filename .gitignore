@@ -31,3 +31,4 @@ service_grabber.py
 /bitstrings
 hardware_runs.ipynb
 process_hardware_results.ipynb
+/QCTRL_6site_tests
