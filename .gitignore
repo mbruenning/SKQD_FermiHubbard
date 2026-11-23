@@ -32,3 +32,5 @@ service_grabber.py
 hardware_runs.ipynb
 process_hardware_results.ipynb
 /QCTRL_6site_tests
+AQC_BESTDATA_10site_kingston.png
+plots_amarnath_requested.ipynb

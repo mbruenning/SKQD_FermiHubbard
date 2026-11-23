@@ -7,6 +7,7 @@ import json
 
 def get_QIC_service():
     # Change apikey.json to the name of your downloaded API key file from IBM Quantum Platform
+    # Make this function call your premium account if you have one
     with open("apikey.json", "r") as f:
         data = json.load(f)
     
