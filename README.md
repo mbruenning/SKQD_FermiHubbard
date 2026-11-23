@@ -2,7 +2,7 @@
 
 ## Overview
 
-This repository contains Python scripts used to implement and analyze the Sample-Based Krylov Quantum Diagonalization (SKQD) for the Fermi-Hubbard model on IBM Quantum hardware and simulators.
+This repository contains the code used to implement and analyze the Sample-Based Krylov Quantum Diagonalization (SKQD) algorithm for the Fermi-Hubbard model on IBM Quantum hardware and simulators.
 
 The code includes:
 - Hamiltonian generation
@@ -10,11 +10,12 @@ The code includes:
 - Quantum circuit construction
 - Hardware execution
 - Bitstring post-processing
-- Calculating the ground state energy
-
-Use SKQD_run.py to perform calculations
+- Diagonalizing the Hamiltonian in a subspace
 
 The energy values in exact_ground_state_energies.csv were calculated using Lanczos diagonalization WITHOUT periodic boundary conditions.
+
+## How to make your own calculations?
+The SKQD_run.py file contains all the important settings that need to be specified to perform an SKQD calculation. Simply edit the SKQD_run.py file and then run it.
 
 ## Description of each script
 ### bitstring_filters.py
