@@ -15,7 +15,7 @@ The code includes:
 The energy values in exact_ground_state_energies.csv were calculated using Lanczos diagonalization WITHOUT periodic boundary conditions.
 
 ## How to make your own calculations?
-The SKQD_run.py file contains all the important settings that need to be specified to perform an SKQD calculation. Simply edit the SKQD_run.py file and then run it.
+The SKQD_run.py file contains all the important settings that need to be specified to perform an SKQD calculation. Simply edit the SKQD_run.py file and then run it. First, you will need to add your own IBM Quantum Platform credentials into the service_grabber_EXAMPLE.py file. It has a function for a free account and for a premium account. Once you add your own credentials, rename the file to service_grabber.py.
 
 ## Description of each script
 ### bitstring_filters.py
