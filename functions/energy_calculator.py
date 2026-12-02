@@ -20,7 +20,7 @@ def gse_for_krylovdims(counts_cumulative,num_orbitals,hamiltonian):
         
         #print(f"For dim {idx+1}, the dimension of the reduced Hamiltonian to be diagonalized is {num_bitstrings}")
         
-        # Everything in this if statement is a workaround if there are only 1 or 2 unique bit strings that were selected. Amarnath wrote this chunk
+        # Everything in this if statement is a workaround if there are only 1 or 2 unique bit strings that were selected.
         # Typically, this only useful for the 1st Krylov dimension, which never returns a good ground state energy anyways
         if len(bitstring_matrix) == 1 or len(bitstring_matrix) == 2:
             # Only 1 or 2 bitstrings so dense solver is needed

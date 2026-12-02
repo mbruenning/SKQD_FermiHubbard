@@ -81,7 +81,7 @@ def one_dim_ferm_ham_block(num_sites,t,U):
     return FermionicOp(data, num_orbitals)
 
 
-# Amarnaths function. This returns the Hamiltonian for the 1D lattice chain in qubit form using the JW mapping procedure
+# This returns the Hamiltonian for the 1D lattice chain in qubit form using the JW mapping procedure
 def hubbard_hamiltonian(num_sites, t=1.0, U=4.0):
     """
     Build the Fermi–Hubbard Hamiltonian mapped to qubits using Jordan–Wigner.

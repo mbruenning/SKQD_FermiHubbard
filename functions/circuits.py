@@ -261,6 +261,7 @@ def batched_krylov_circuits(hamiltonian,num_sites,evol_method: str,krylov_dim,kr
 
 # "Parallel" method
 # Returns a single transpiled circuit at the given Krylov dimension. If krylov_dim = 10, this function returns U^10 acting on the initial state
+# Helpful tutorial: https://quantum.cloud.ibm.com/docs/en/tutorials/approximate-quantum-compilation-for-time-evolution
 def AQC_SKQD(hamiltonian,num_sites,evol_method: str,krylov_dim,target_trotter,shallow_trotter,dt,device,service):
 
     # I want the total evolution time to be equal to dt. So the baseline circuit should have evolution time dt. The AQC circuit has 3/4 of dt, and the subsequent circuit has 1/4 of dt
